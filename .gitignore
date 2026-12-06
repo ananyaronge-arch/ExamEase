@@ -1,0 +1,29 @@
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Databases and backups
+*.db
+*.sqlite
+*.sqlite3
+
+# Private configuration
+.env
+.env.*
+!.env.example
+
+# Generated files
+uploads/*
+!uploads/.gitkeep
+generated_seating_pdfs/*
+!generated_seating_pdfs/.gitkeep
+
+# Temporary files
+*.log
+.DS_Store
+# Local backups and temporary files
+app_before_*.py
+*_old.py
+*_backup.py
+datetime*
