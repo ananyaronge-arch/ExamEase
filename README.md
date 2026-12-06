@@ -78,5 +78,3 @@ streamlit run app.py
 
 The application database and generated files are maintained locally and are not included in this repository.
 
-
-

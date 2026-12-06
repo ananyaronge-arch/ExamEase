@@ -3,6 +3,7 @@ import streamlit as st
 import pandas as pd
 
 from database.db import get_connection, initialize_database
+from database.demo_seed import seed_demo_database
 from database.migrate_approval import migrate as migrate_approval
 from database.migrate_publications import migrate as migrate_publications
 from services.student_import import import_students
@@ -29,12 +30,21 @@ st.set_page_config(
 # =====================================================
 # DATABASE INITIALIZATION
 # =====================================================
-
 @st.cache_resource
 def setup_database():
     initialize_database()
     migrate_approval()
     migrate_publications()
+
+    try:
+        demo_mode = (
+            str(st.secrets["EXAMEASE_DEMO_MODE"]).lower() == "true"
+        )
+    except Exception:
+        demo_mode = False
+
+    if demo_mode:
+        seed_demo_database()
 
 setup_database()
 # =====================================================

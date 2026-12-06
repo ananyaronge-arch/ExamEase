@@ -15,11 +15,17 @@ MAX_OTP_REQUESTS = 3
 OTP_REQUEST_WINDOW_MINUTES = 15
 OTP_HASH_ITERATIONS = 100000
 
-
 def development_mode():
-    return os.getenv("EXAMEASE_DEV_MODE", "false").lower() == "true"
+    value = os.getenv("EXAMEASE_DEV_MODE")
 
+    if value is None:
+        try:
+            import streamlit as st
+            value = st.secrets.get("EXAMEASE_DEV_MODE", "false")
+        except Exception:
+            value = "false"
 
+    return str(value).lower() == "true"
 def hash_otp(otp):
     salt = secrets.token_bytes(16)
 

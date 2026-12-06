@@ -1,17 +1,47 @@
 
+import os
 import sqlite3
 from pathlib import Path
 
-# Database location
+# Project directory
 BASE_DIR = Path(__file__).resolve().parent.parent
-DB_PATH = BASE_DIR / "examease.db"
+
+
+def get_database_path():
+    """
+    Use a separately configured database when specified.
+    Otherwise, use the original local ExamEase database.
+    """
+
+    configured_path = os.getenv("EXAMEASE_DB_PATH")
+
+    # Read Streamlit Cloud secrets if no environment variable exists.
+    if not configured_path:
+        try:
+            import streamlit as st
+            configured_path = st.secrets.get("EXAMEASE_DB_PATH")
+        except Exception:
+            configured_path = None
+
+    if configured_path:
+        return Path(configured_path)
+
+    # Original local database remains the default.
+    return BASE_DIR / "examease.db"
+
+
+DB_PATH = get_database_path()
 
 
 def get_connection():
     """Create a connection to the ExamEase database."""
+
+    DB_PATH.parent.mkdir(parents=True, exist_ok=True)
+
     connection = sqlite3.connect(DB_PATH)
     connection.row_factory = sqlite3.Row
     connection.execute("PRAGMA foreign_keys = ON")
+
     return connection
 
 
