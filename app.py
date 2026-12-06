@@ -2,7 +2,9 @@ import io
 import streamlit as st
 import pandas as pd
 
-from database.db import get_connection
+from database.db import get_connection, initialize_database
+from database.migrate_approval import migrate as migrate_approval
+from database.migrate_publications import migrate as migrate_publications
 from services.student_import import import_students
 from services.admin_auth import create_admin, authenticate_admin
 from services.seating_approval import approve_seating, reject_seating
@@ -24,7 +26,17 @@ st.set_page_config(
     initial_sidebar_state="expanded"
 )
 
+# =====================================================
+# DATABASE INITIALIZATION
+# =====================================================
 
+@st.cache_resource
+def setup_database():
+    initialize_database()
+    migrate_approval()
+    migrate_publications()
+
+setup_database()
 # =====================================================
 # PREMIUM INTERACTIVE DESIGN SYSTEM
 # =====================================================
